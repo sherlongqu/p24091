@@ -1,0 +1,46 @@
+# Build trees
+build/
+build-*/
+cmake-build-*/
+out/
+
+# Compiled objects and binaries
+*.o
+*.a
+*.so
+*.so.*
+/edgevision
+/engine_builder
+/detector_bench
+/tracker_demo
+/unit_tests
+
+# Generated TensorRT engines and intermediate ONNX artefacts
+models/*.engine
+models/*.onnx
+models/*.plan
+*.engine
+*.plan
+*.onnx
+
+# Run artefacts: recordings, logs, benchmarks
+logs/
+recordings/
+reports/*.csv
+reports/*.md.tmp
+*.mp4
+*.avi
+*.h264
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.tmpcheck/
