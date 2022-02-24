@@ -14,3 +14,4 @@ namespace edgevision {
 /// which is negligible for the few dozen tracks we see in a typical scene.
 std::vector<std::pair<int, int>> solve_assignment(const std::vector<std::vector<float>>& cost);
 
+}  // namespace edgevision
