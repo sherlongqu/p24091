@@ -17,5 +17,9 @@ target_link_libraries(edgevision_core PUBLIC yaml-cpp)
 
 # The unit tests on a workstation do not need CUDA, TensorRT or OpenCV, which
 # keeps `ctest` usable on a laptop while the device build enables everything.
-add_subdirectory(perception)
-add_subdirectory(app)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/perception)
+  add_subdirectory(perception)
+endif()
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/app)
+  add_subdirectory(app)
+endif()
