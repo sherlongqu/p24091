@@ -154,22 +154,6 @@ EV_TEST(kalman, gating_rejects_distant_measurement) {
   EV_CHECK(far_distance > KalmanFilter::kGatingThreshold);
 }
 
-EV_TEST(tracker, confirmed_after_n_init_detections) {
-  TrackerConfig config;
-  DeepSORTTracker tracker(config);
-  std::vector<TrackedObject> tracks;
-  for (int frame = 0; frame < config.n_init; ++frame) {
-    tracks = tracker.update({make_detection(10.0F, 10.0F, 50.0F, 100.0F, 0.9F)});
-  }
-  // A track needs n_init consecutive hits; it is reported from the frame after
-  // the last one, once it has been promoted to confirmed.
-  EV_CHECK(tracks.empty());
-  EV_CHECK(tracker.track_count() == 1);
-
-  tracks = tracker.update({make_detection(10.0F, 10.0F, 50.0F, 100.0F, 0.9F)});
-  EV_CHECK(tracks.size() == 1);
-  EV_CHECK(tracks.front().track_id == 1);
-}
 
 EV_TEST(tracker, keeps_id_across_short_gap) {
   TrackerConfig config;
