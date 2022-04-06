@@ -4,6 +4,7 @@
 add_library(edgevision_perception STATIC
   src/perception/camera_source.cpp
   src/perception/capture_thread.cpp
+  src/perception/histogram_appearance.cpp
   src/perception/preprocessor.cpp
 )
 
@@ -32,10 +33,13 @@ if(EDGEVISION_ENABLE_TENSORRT)
   endif()
 
   target_sources(edgevision_perception PRIVATE
-    src/perception/trt_engine.cpp
+    src/perception/detector.cpp
     src/perception/postprocessor.cpp
+    src/perception/trt_engine.cpp
   )
+  find_package(CUDAToolkit REQUIRED)
   target_include_directories(edgevision_perception PUBLIC ${TENSORRT_INCLUDE_DIR} ${CUDA_INCLUDE_DIRS})
-  target_link_libraries(edgevision_perception PUBLIC ${TENSORRT_LIBRARY} ${TENSORRT_PLUGIN_LIBRARY})
+  target_link_libraries(edgevision_perception PUBLIC ${TENSORRT_LIBRARY} ${TENSORRT_PLUGIN_LIBRARY}
+                                                    CUDA::cudart)
   target_compile_definitions(edgevision_perception PUBLIC EDGEVISION_WITH_TENSORRT=1)
 endif()
