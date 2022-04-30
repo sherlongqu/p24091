@@ -1,0 +1,62 @@
+// Minimal ONNX model description.
+//
+// TensorRT's own ONNX parser is not available on every JetPack image and pulls a
+// second copy of protobuf, so the builder decodes the parts of the model it
+// needs directly. Fields that are not declared here are skipped by the
+// protobuf wire format, which is exactly what this subset relies on.
+syntax = "proto3";
+
+package edgevision.onnx;
+
+message AttributeProto {
+  string name = 1;
+  float f = 2;
+  int64 i = 3;
+  repeated float floats = 7;
+  repeated int64 ints = 8;
+  int32 type = 20;
+}
+
+message NodeProto {
+  repeated string input = 1;
+  repeated string output = 2;
+  string name = 3;
+  string op_type = 4;
+  repeated AttributeProto attribute = 5;
+}
+
+message TensorProto {
+  repeated int64 dims = 1;
+  int32 data_type = 2;
+  repeated float float_data = 4;
+  repeated int64 int64_data = 7;
+  string name = 8;
+  bytes raw_data = 9;
+}
+
+message ValueInfoProto {
+  string name = 1;
+  int32 elem_type = 2;
+  repeated int64 dims = 3;
+}
+
+message GraphProto {
+  repeated NodeProto node = 1;
+  string name = 2;
+  repeated TensorProto initializer = 5;
+  repeated ValueInfoProto input = 11;
+  repeated ValueInfoProto output = 12;
+  repeated ValueInfoProto value_info = 13;
+}
+
+message OperatorSetIdProto {
+  string domain = 1;
+  int64 version = 2;
+}
+
+message ModelProto {
+  int64 ir_version = 1;
+  string producer_name = 2;
+  GraphProto graph = 7;
+  repeated OperatorSetIdProto opset_import = 8;
+}
