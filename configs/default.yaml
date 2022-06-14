@@ -1,0 +1,68 @@
+# edgevision runtime configuration
+#
+# Every section is optional: missing keys keep the compiled-in defaults, but
+# unknown keys are a startup error on purpose. See docs/tuning.md for the
+# reasoning behind the thresholds.
+
+model:
+  # Plan produced by `engine_builder` on the device itself; TensorRT plans are
+  # not portable between TensorRT versions or GPU architectures.
+  engine_path: models/yolo_fastest.engine
+  input_width: 320
+  input_height: 320
+  num_classes: 1
+  score_threshold: 0.35
+  nms_iou_threshold: 0.45
+  max_detections: 100
+  # efficient_nms: four tensors from the NMS plugin embedded in the ONNX graph
+  # raw_yolo:       single [1, N, 5 + classes] tensor, NMS applied at runtime
+  layout: efficient_nms
+  fp16: true
+  workspace_mb: 256
+
+camera:
+  # csi://0        IMX219 / IMX477 through nvarguscamerasrc (GStreamer)
+  # v4l2:///dev/video0   USB camera or the tegra V4L2 node
+  # file:///path/to.mp4  recorded clip, for offline regression runs
+  source: csi://0
+  width: 1280
+  height: 720
+  fps: 30
+  pixel_format: UYVY
+  buffer_count: 4
+  capture_timeout_ms: 1000
+
+tracker:
+  # Detections above the high threshold can start and maintain tracks; the
+  # low band only extends the life of an already confirmed track.
+  high_score_threshold: 0.50
+  low_score_threshold: 0.10
+  new_track_threshold: 0.60
+  match_iou_threshold: 0.30
+  low_match_iou_threshold: 0.50
+  # 30 frames at 30 fps is one second of occlusion tolerance.
+  max_age: 30
+  n_init: 3
+  appearance_weight: 0.40
+  appearance_threshold: 0.35
+  enable_appearance: true
+  enable_low_score_association: true
+  max_trajectory_length: 120
+
+runtime:
+  capture_queue_size: 3
+  inference_workers: 1
+  enable_display: false
+  enable_recording: false
+  recording_path: recordings/session.mp4
+  recording_fps: 30
+  metrics_csv: logs/metrics.csv
+  metrics_interval_ms: 1000
+  # 0 means run until SIGINT/SIGTERM, which is what the systemd unit uses.
+  run_seconds: 0
+  warmup_frames: 10
+  enable_hot_reload: true
+  hot_reload_interval_ms: 2000
+
+log_level: info
+log_file: logs/edgevision.log
