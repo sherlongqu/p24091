@@ -1,0 +1,57 @@
+# Tracker-only configuration for offline regression runs on recorded clips.
+#
+# The detection thresholds are deliberately looser than production: the clips
+# were recorded at night and with a dirty lens, so the detector returns weaker
+# boxes and the tracker has to do more of the work.
+
+model:
+  engine_path: models/yolo_fastest.engine
+  input_width: 320
+  input_height: 320
+  num_classes: 1
+  score_threshold: 0.25
+  nms_iou_threshold: 0.45
+  max_detections: 100
+  layout: efficient_nms
+  fp16: true
+  workspace_mb: 256
+
+camera:
+  source: file:///home/nano/clips/night_walk.mp4
+  width: 1280
+  height: 720
+  fps: 30
+  pixel_format: UYVY
+  buffer_count: 4
+  capture_timeout_ms: 1000
+
+tracker:
+  high_score_threshold: 0.40
+  low_score_threshold: 0.08
+  new_track_threshold: 0.50
+  match_iou_threshold: 0.25
+  low_match_iou_threshold: 0.45
+  max_age: 45
+  n_init: 2
+  appearance_weight: 0.50
+  appearance_threshold: 0.40
+  enable_appearance: true
+  enable_low_score_association: true
+  max_trajectory_length: 180
+
+runtime:
+  capture_queue_size: 4
+  inference_workers: 1
+  enable_display: false
+  enable_recording: true
+  recording_path: recordings/night_walk_tracked.mp4
+  recording_fps: 30
+  metrics_csv: logs/night_walk.csv
+  metrics_interval_ms: 1000
+  run_seconds: 0
+  warmup_frames: 10
+  enable_hot_reload: false
+  hot_reload_interval_ms: 2000
+
+log_level: info
+log_file: logs/night_walk.log

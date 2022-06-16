@@ -1,0 +1,56 @@
+# Configuration used by `detector_bench` and the stress test.
+#
+# Same engine and input size as production, but the camera runs at the native
+# 1920x1080 so the letterbox cost is measured at the worst realistic case.
+
+model:
+  engine_path: models/yolo_fastest.engine
+  input_width: 320
+  input_height: 320
+  num_classes: 1
+  score_threshold: 0.30
+  nms_iou_threshold: 0.45
+  max_detections: 100
+  layout: efficient_nms
+  fp16: true
+  workspace_mb: 256
+
+camera:
+  source: csi://0
+  width: 1920
+  height: 1080
+  fps: 30
+  pixel_format: UYVY
+  buffer_count: 4
+  capture_timeout_ms: 1000
+
+tracker:
+  high_score_threshold: 0.50
+  low_score_threshold: 0.10
+  new_track_threshold: 0.60
+  match_iou_threshold: 0.30
+  low_match_iou_threshold: 0.50
+  max_age: 30
+  n_init: 3
+  appearance_weight: 0.40
+  appearance_threshold: 0.35
+  enable_appearance: true
+  enable_low_score_association: true
+  max_trajectory_length: 120
+
+runtime:
+  capture_queue_size: 3
+  inference_workers: 1
+  enable_display: false
+  enable_recording: false
+  recording_path: recordings/bench.mp4
+  recording_fps: 30
+  metrics_csv: logs/bench.csv
+  metrics_interval_ms: 1000
+  run_seconds: 60
+  warmup_frames: 30
+  enable_hot_reload: false
+  hot_reload_interval_ms: 2000
+
+log_level: debug
+log_file: logs/bench.log
