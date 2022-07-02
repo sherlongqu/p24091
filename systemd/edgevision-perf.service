@@ -1,0 +1,18 @@
+[Unit]
+Description=Set Jetson clocks to maximum performance for edgevision
+After=nvpmodel.service
+Before=edgevision.service
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# 0 = maximum clocks on the Nano; without this the GPU downclocks during idle
+# and the first frames after a period of inactivity miss the latency budget.
+ExecStart=/usr/sbin/nvpmodel -m 0
+ExecStart=/usr/bin/jetson_clocks
+# jetson_clocks is best effort: a failure must not block the service.
+ExecStart=-/usr/bin/jetson_clocks --show
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+# Defaults for edgevision.service, installed to /etc/default/edgevision.
+#
+# The service reads this file through EnvironmentFile=- so a missing file is not
+# an error. Keep the config path here rather than editing the unit, which means
+# a package upgrade does not clobber local changes.
+
+EDGEVISION_CONFIG=/opt/edgevision/configs/default.yaml
+
+# Run in maximum performance mode before the first frame; the helper unit does
+# the privileged part, this flag documents the intent for manual starts.
+EDGEVISION_MAX_PERFORMANCE=1

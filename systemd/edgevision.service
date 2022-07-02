@@ -1,0 +1,30 @@
+[Unit]
+Description=edgevision real time detection and tracking
+Documentation=file:/opt/edgevision/docs/deployment.md
+After=network.target nvpmodel.service edgevision-perf.service
+Wants=edgevision-perf.service
+
+[Service]
+Type=simple
+User=nano
+Group=video
+WorkingDirectory=/opt/edgevision
+EnvironmentFile=-/etc/default/edgevision
+Environment="EDGEVISION_CONFIG=/opt/edgevision/configs/default.yaml"
+ExecStart=/opt/edgevision/bin/edgevision --config ${EDGEVISION_CONFIG}
+# The pipeline drops stale frames on its own; a restart is only needed if the
+# capture device disappears entirely.
+Restart=on-failure
+RestartSec=5
+StartLimitBurst=5
+StartLimitIntervalSec=120
+# Give TensorRT and the camera a moment to finish the current frame, then ask
+# for SIGTERM so the recording is flushed and the device is closed cleanly.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=edgevision
+
+[Install]
+WantedBy=multi-user.target
