@@ -15,14 +15,6 @@
 
 namespace edgevision {
 
-/// Per stage wall clock measurements for one frame, in microseconds.
-struct FrameTimings {
-  float preprocess_us = 0.0F;
-  float inference_us = 0.0F;
-  float postprocess_us = 0.0F;
-  int detections = 0;
-};
-
 /// End-to-end detector: camera frame in, detections in camera coordinates out.
 ///
 /// Owns the TensorRT engine (through the reloadable wrapper), the letterbox
@@ -40,7 +32,7 @@ class Detector {
   void stop();
 
   /// Runs the full detection chain on one BGR frame.
-  bool detect(const cv::Mat& frame, std::vector<Detection>* detections, FrameTimings* timings,
+  bool detect(const cv::Mat& frame, std::vector<Detection>* detections, StageTimings* timings,
               std::string* error);
 
   bool ready() const { return ready_; }

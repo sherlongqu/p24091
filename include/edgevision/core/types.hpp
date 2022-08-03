@@ -58,6 +58,19 @@ struct TrackedObject {
   bool confirmed = false;
 };
 
+/// Timing of one pipeline iteration, in microseconds. Shared between the
+/// detector, the tracker and the metrics collector so that they do not each
+/// define their own flavour of the same numbers.
+struct StageTimings {
+  float capture_us = 0.0F;
+  float preprocess_us = 0.0F;
+  float inference_us = 0.0F;
+  float postprocess_us = 0.0F;
+  float tracking_us = 0.0F;
+  int detections = 0;
+  int tracks = 0;
+};
+
 /// Camera frame passed through the pipeline. `image` is owned by the caller and
 /// stays valid for the duration of a single stage.
 struct Frame {

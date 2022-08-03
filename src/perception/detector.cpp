@@ -44,7 +44,7 @@ void Detector::stop() {
 }
 
 bool Detector::detect(const cv::Mat& frame, std::vector<Detection>* detections,
-                      FrameTimings* timings, std::string* error) {
+                      StageTimings* timings, std::string* error) {
   if (!ready_) {
     *error = "detector is not ready";
     return false;
