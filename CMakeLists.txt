@@ -13,13 +13,17 @@ endif()
 option(EDGEVISION_ENABLE_TENSORRT "Build the TensorRT inference pipeline" ON)
 option(EDGEVISION_ENABLE_ONNX "Build the ONNX -> TensorRT engine builder (needs Protobuf)" ON)
 option(EDGEVISION_BUILD_TESTS "Build host-side unit tests" ON)
+option(EDGEVISION_BUILD_PERCEPTION "Build the OpenCV camera and detector layer" ON)
+option(EDGEVISION_BUILD_APP "Build the edgevision executable" ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-unused-parameter)
 
-find_package(OpenCV REQUIRED COMPONENTS core imgproc videoio)
 find_package(yaml-cpp REQUIRED)
 
-message(STATUS "OpenCV: ${OpenCV_VERSION}")
+if(EDGEVISION_BUILD_PERCEPTION OR EDGEVISION_BUILD_APP)
+  find_package(OpenCV REQUIRED COMPONENTS core imgproc videoio)
+  message(STATUS "OpenCV: ${OpenCV_VERSION}")
+endif()
 message(STATUS "yaml-cpp: ${yaml-cpp_VERSION}")
 
 add_subdirectory(src)

@@ -1,5 +1,5 @@
 # Command line tools that need the full GPU pipeline.
-if(EDGEVISION_ENABLE_TENSORRT)
+if(TARGET edgevision_perception AND EDGEVISION_ENABLE_TENSORRT)
   add_executable(detector_bench detector_bench/main.cpp)
   target_link_libraries(detector_bench PRIVATE edgevision_perception edgevision_cli)
 

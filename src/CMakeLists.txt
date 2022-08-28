@@ -24,9 +24,9 @@ target_include_directories(edgevision_cli PUBLIC
 
 # The unit tests on a workstation do not need CUDA, TensorRT or OpenCV, which
 # keeps `ctest` usable on a laptop while the device build enables everything.
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/perception)
+if(EDGEVISION_BUILD_PERCEPTION)
   add_subdirectory(perception)
 endif()
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/app)
+if(EDGEVISION_BUILD_APP AND EDGEVISION_BUILD_PERCEPTION)
   add_subdirectory(app)
 endif()
