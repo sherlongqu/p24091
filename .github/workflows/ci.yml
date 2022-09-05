@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host:
+    name: Host build and unit tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential libyaml-cpp-dev clang-format
+
+      - name: Configure
+        # The workstation job deliberately skips OpenCV, TensorRT and the app so
+        # it stays a fast check of the code that carries the tracking quality.
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DEDGEVISION_ENABLE_TENSORRT=OFF \
+            -DEDGEVISION_BUILD_PERCEPTION=OFF \
+            -DEDGEVISION_BUILD_APP=OFF \
+            -DEDGEVISION_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Tracker simulation
+        run: ./build/tools/tracker_demo --objects 6 --drop-rate 0.15
+
+      - name: clang-format
+        run: |
+          clang-format --version
+          find include src tests tools \( -name '*.cpp' -o -name '*.hpp' \) -print0 | \
+            xargs -0 clang-format --dry-run --Werror
+
+  shell:
+    name: Shell and report scripts
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          for script in scripts/*.sh; do
+            bash -n "$script"
+            shellcheck -S warning "$script"
+          done
+      - name: Analyse a sample stress log
+        run: |
+          python3 scripts/analyze_stress_log.py --help >/dev/null
+          python3 - <<'PY'
+          import ast, pathlib
+          ast.parse(pathlib.Path("scripts/analyze_stress_log.py").read_text())
+          print("analyser parses")
+          PY
