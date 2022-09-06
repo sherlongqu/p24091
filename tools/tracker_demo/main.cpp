@@ -17,7 +17,7 @@ constexpr const char* kUsage =
     "  --frames N        number of frames (default 240)\n"
     "  --objects N       number of moving objects (default 4)\n"
     "  --noise PIXELS    detection jitter (default 2.0)\n"
-    "  --drop-rate R     fraction of detections dropped (default 0.1)\n"
+    "  --drop-rate R     fraction of detections dropped (default 0.05)\n"
     "  --help            print this message\n";
 
 struct SimulatedObject {
@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
   const int frames = cli.get_int("frames", 240);
   const int objects = cli.get_int("objects", 4);
   const double noise = cli.get_double("noise", 2.0);
-  const double drop_rate = cli.get_double("drop-rate", 0.1);
+  const double drop_rate = cli.get_double("drop-rate", 0.05);
 
   edgevision::Logger::instance().set_level(edgevision::LogLevel::kWarn);
 
