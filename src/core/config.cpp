@@ -22,10 +22,14 @@ void check_keys(const YAML::Node& node, const std::vector<std::string>& allowed,
     *error = section + " must be a mapping";
     return;
   }
-  (void)allowed;
-  (void)section;
-  (void)error;
-  // TODO: reject unknown keys once the full configuration schema is stable.
+  const std::set<std::string> known(allowed.begin(), allowed.end());
+  for (const auto& entry : node) {
+    const std::string key = entry.first.as<std::string>();
+    if (known.count(key) == 0) {
+      *error = "unknown key '" + key + "' in section '" + section + "'";
+      return;
+    }
+  }
 }
 
 template <typename T>
